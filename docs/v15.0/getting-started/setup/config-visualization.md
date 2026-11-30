@@ -95,7 +95,7 @@ port. Either:
 - stop the other program, if it should not be running.
 
 Two Butler SOS instances on one server, for example two Windows services, need a port each for the
-config visualisation server, as for every other server Butler SOS starts. The Windows service installation page
+config visualisation server, as for every other server Butler SOS starts. The [Windows service installation page](/v15.0/getting-started/install/windows-service#several-butler-sos-services-on-one-server)
 lists the port settings to check.
 
 On Windows, this PowerShell command shows which program uses a port, here 3100. It prints nothing

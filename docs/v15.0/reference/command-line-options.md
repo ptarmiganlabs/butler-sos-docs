@@ -186,7 +186,7 @@ See [Staying up on an invalid config file](/v15.0/getting-started/setup/verify-c
 
 ### Windows service options
 
-`--install-service`, `--uninstall-service`, `--service-name`, `--service-display-name` and `--service-description` install and remove Butler SOS as a Windows service. They are described on the Windows service installation page.
+`--install-service`, `--uninstall-service`, `--service-name`, `--service-display-name` and `--service-description` install and remove Butler SOS as a Windows service. They are described on the [Windows service](/v15.0/getting-started/install/windows-service) page.
 
 ---
 

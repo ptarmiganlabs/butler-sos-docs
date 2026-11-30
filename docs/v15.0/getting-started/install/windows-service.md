@@ -179,7 +179,7 @@ stopping and that it stopped, and exits, which takes well under a second:
 2026-11-29T08:39:17.627Z info: MAIN: Butler SOS stopped cleanly.
 ```
 
-If it has not exited after 15 seconds, the wrapper ends it.
+If it has not exited after 15 seconds, the wrapper ends it. See [Stopping Butler SOS](/v15.0/getting-started/operations/#stopping-butler-sos) for the exit codes and what a stop does not do yet.
 
 ## Running it as another account
 
@@ -325,6 +325,8 @@ the service's `butler-sos-service.out.log` and stops, and Windows keeps restarti
 ```text
 error: CONFIG VIS: Could not set up config visualisation server on null. listen EADDRINUSE: address already in use 127.0.0.1:3101
 ```
+
+From Butler SOS 15.5.0 the message names the host and port from the config file instead of `null`. See [When the server cannot start](/v15.0/getting-started/setup/config-visualization#when-the-server-cannot-start).
 
 `nodeMetricsPort` needs the most care. With Prometheus turned on, Butler SOS serves a second
 endpoint, for its own Node.js metrics, on port 9001, also when `nodeMetricsPort` is not in the
