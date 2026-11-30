@@ -244,4 +244,5 @@ If you set `Butler-SOS.logDirectory` to a full path, mount the volume at that pa
 
 What Butler SOS prints to the console is what `docker logs` shows.
 
+- **Plain text.** Since Butler SOS 15.5.0, the log levels are not coloured when the output is not a terminal, so `docker logs` has no colour codes. Starting the container with `docker run -t`, or `tty: true` in Docker Compose, makes the output a terminal, and the colour codes come back. See [Colour only in a terminal](/v15.0/getting-started/setup/logging#colour-only-in-a-terminal).
 - **One line per error.** Since Butler SOS 15.1.2, errors in Docker are logged without a stack trace. See [One line per error in Docker](/v15.0/getting-started/setup/logging#one-line-per-error-in-docker).
