@@ -104,6 +104,10 @@ container runs as a non-root user that may not be able to write to the working d
 want crash dumps from a container, point `crashFileDirectory` at a mounted volume the container
 user can write to.
 
+::: info Changed in 15.4.0
+Since Butler SOS 15.4.0 the Docker image has a `/nodeapp/crash_dumps` folder that the container user can write to, so the default `./crash_dumps` works in a container. To keep crash dumps after the container is removed, mount a volume at `/nodeapp/crash_dumps`. See [Log files and crash dumps in the container](/v15.0/getting-started/install/docker#log-files-and-crash-dumps-in-the-container).
+:::
+
 With `enable: false`, no crash dump is written. The exit code is still 1 and the error is still logged.
 
 ### What has not changed

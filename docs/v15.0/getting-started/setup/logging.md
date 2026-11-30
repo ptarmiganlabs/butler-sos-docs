@@ -140,6 +140,9 @@ the host:
 If you set `logDirectory` to a full path instead, mount your volume at that same path inside the
 container. Otherwise the log files stay inside the container and are lost when it is removed.
 
+Since Butler SOS 15.4.0 the container also starts without a volume at `/nodeapp/log`. See
+[Log files and crash dumps in the container](/v15.0/getting-started/install/docker#log-files-and-crash-dumps-in-the-container).
+
 ### Before you upgrade
 
 These steps matter when upgrading from a version before 15.1.2.
