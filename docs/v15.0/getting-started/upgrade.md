@@ -94,6 +94,8 @@ Butler SOS always checks that the config file has the correct format when starti
 
 This means that if you forget to add or change some setting in the main YAML config file, Butler SOS will tell you what's missing and refuse to start.  
 A consequence of this is that all settings are now mandatory, even if you don't use them.
+
+From Butler SOS 15.4.0 you can check a config file with the new version before you switch to it, using `--check-config`. See step 6 below.
 :::
 
 1. **Make a backup** of your YAML configuration file before upgrading. Just... do it.
@@ -112,7 +114,15 @@ A consequence of this is that all settings are now mandatory, even if you don't 
 
 5. **Get new binaries**: Get the binaries for the new Butler SOS version from the [download page](https://github.com/ptarmiganlabs/butler-sos/releases).
 
-6. **Start and verify**: Start the new Butler SOS version and let it run for a few minutes.
+6. **Check the config file with the new version**: Run the new Butler SOS version with `--check-config` against your config file, while the old version keeps running. It runs every check a normal start runs, starts nothing, and exits with code 0 when the file is valid and 1 when it is not:
+
+    ```bash
+    butler-sos -c /opt/butler-sos/config/production.yaml --check-config
+    ```
+
+    Use the same Butler SOS version you will run: the settings and values allowed can change between versions. See [Config File Verification](/v15.0/getting-started/setup/verify-config-file#checking-a-config-file-without-starting-butler-sos).
+
+7. **Start and verify**: Start the new Butler SOS version and let it run for a few minutes.
    - Review the console logs (or the log files) to make sure there are no warnings or errors.
    - If there are warnings or errors it can be helpful to start Butler SOS with more verbose logging.  
      Adding `--loglevel verbose` or even `--loglevel debug` will give you more details on what Butler SOS is doing and what might be causing the problems you are experiencing.
@@ -126,16 +136,19 @@ This may seem a bit harsh, but this way Butler SOS can tell you exactly what is 
 
 ### Example: Missing Config Entry
 
-Missing entries are shown in the startup log, like this:
+Problems in the config file are listed in a report when Butler SOS starts, each with its setting, its line in the file and what is allowed. A missing setting looks like this:
 
-```bash
-2024-09-02T12:17:33.919Z error: VERIFY CONFIG FILE: Errors found in config file. Exiting.
-2024-09-02T12:17:33.920Z error: Tip: Start Butler SOS with --no-config-file-verify option to skip this check and start with provided config file.
-2024-09-02T12:17:33.920Z error: /home/goran/code/butler-sos/src/config/production.yaml is not following the correct structure, missing:,Butler-SOS.configVisualisation.enable
+```text
+  line 2, col 1    Butler-SOS.fileLogging
+                   is missing. Add it under Butler-SOS.
 ```
 
-In the example above the `Butler-SOS.configVisualisation.enable` entry is missing.  
-Adding that entry to the config file should make Butler SOS start.
+A setting that is not in the file has no line of its own. The line given is the line of the
+section it belongs in, here the `Butler-SOS:` line at the top of the file. Add the setting inside that section, at the same indentation as the settings around
+it. The config file template for your version shows each setting's place and a sensible value.
+
+See [Reading a config file error](/v15.0/getting-started/setup/verify-config-file#reading-a-config-file-error) for the whole report and the most common mistakes.
+
 ### A Restart Loop After Upgrading
 
 ::: info Changed in 15.1.0

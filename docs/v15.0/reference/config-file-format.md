@@ -3,9 +3,10 @@
 The config file is the heart of Butler SOS. All settings must be defined in the config file—runtime errors are likely to occur otherwise.
 
 ::: tip
-The config file uses YAML notation, with file extensions of `.yaml` or `.yml`.  
-The `.yaml` extension is recommended.
+The config file uses YAML notation. The file name must end in `.yaml`.
 :::
+
+If Butler SOS finds a problem in the config file when it starts, it prints a report naming each setting, its line in the file and what is allowed, and does not start. See [Config File Verification](/v15.0/getting-started/setup/verify-config-file) for how to read that report, and for checking a file with `--check-config` before you use it.
 
 A sample config file is included in the release ZIP files, and also [available on GitHub](https://raw.githubusercontent.com/ptarmiganlabs/butler-sos/master/src/config/production_template.yaml).
 
