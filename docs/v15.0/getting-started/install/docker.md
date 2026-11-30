@@ -55,11 +55,11 @@ Docker on Windows is another story - it's there and works great, but not always 
 On a Linux host, a folder mounted into the container must be writable by uid 1000, the user Butler SOS runs as in the container. See [Log files and crash dumps in the container](#log-files-and-crash-dumps-in-the-container).
 :::
 
-1. Copy [docker-compose.yml](https://github.com/ptarmiganlabs/butler-sos/blob/master/v15.0/docker-compose/docker-compose.yml) from the GitHub repository to the Butler SOS directory that was created above. The directory where the docker-compose file is stored is the 'root' directory of Butler SOS - everything else is relative to this directory.
+1. Create a `docker-compose.yml` file like the one shown below in the Butler SOS directory that was created above. The [Docker Compose examples](https://github.com/ptarmiganlabs/butler-sos/tree/master/docs/docker-compose) in the GitHub repository are another good starting point. The directory where the docker-compose file is stored is the 'root' directory of Butler SOS - everything else is relative to this directory.
 
 2. Adapt the docker-compose file as needed (usually no changes are needed if you want to run the latest version of Butler SOS).
 
-3. Copy the [YAML config file](https://github.com/ptarmiganlabs/butler-sos/blob/master/src/config/production_template.yaml) from the GitHub repository into the ./config directory, rename it to `production.yaml` (or something else, as long as it matches the NODE_ENV environment variable set in the `docker-compose.yml` file) and edit it as needed. Note that for the Docker setup the path to certificates (as specified in the YAML config file) should be `/nodeapp/config/certificate/` (this is the Docker container's internal path to the certificate directory).
+3. Copy the [YAML config file](https://github.com/ptarmiganlabs/butler-sos/blob/master/src/config/production_template.yaml) from the GitHub repository into the ./config directory, rename it to `production.yaml` (or something else, as long as it matches the file name given with `--configfile` in the `docker-compose.yml` file) and edit it as needed. Note that for the Docker setup the path to certificates (as specified in the YAML config file) should be `/nodeapp/config/certificate/` (this is the Docker container's internal path to the certificate directory).
 
 4. Edit the config file above as needed, with respect to your local Sense environment, folder paths etc. The provided template file has reasonable default settings where possible, but there are also a number of paths, passwords etc that must be configured.
 
@@ -118,8 +118,6 @@ services:
             # Make config file and log files accessible outside of container
             - "./config:/nodeapp/config"
             - "./log:/nodeapp/log"
-        environment:
-            - "NODE_ENV=production" # Means that Butler SOS will read config data from production.yaml
         logging:
             driver: "json-file"
             options:

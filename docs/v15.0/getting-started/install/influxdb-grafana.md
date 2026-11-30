@@ -33,12 +33,11 @@ services:
         image: ptarmiganlabs/butler-sos:latest
         container_name: butler-sos
         restart: always
+        command: ['node', 'src/butler-sos.js', '-c', '/nodeapp/config/production_influxdb.yaml']
         volumes:
             # Make config file and log files accessible outside of container
             - "./config:/nodeapp/config"
             - "./log:/nodeapp/log"
-        environment:
-            - "NODE_ENV=production_influxdb" # Means that Butler SOS will read config data from production_influxdb.yaml
         logging:
             driver: "json-file"
             options:
