@@ -44,19 +44,19 @@ butler-sos --version
 
 ### -c, --configfile
 
-Specifies the configuration file to use.
+Specifies the configuration file to use. **Required.**
 
-**Valid values:** A path to a configuration file.
-
-**Default:** Whatever is specified in the `NODE_ENV` environment variable, with a `.yaml` extension added. Butler SOS will look for that file in the `./config` directory.
+**Valid values:** A path to a configuration file. The file name must end in `.yaml`. A relative path is looked up from the directory Butler SOS is started in.
 
 **Example:**
-
-If `-c` or `--configfile` are not specified and `NODE_ENV` is set to `production`, Butler SOS will try to read settings from `./config/production.yaml`.
 
 ```shell
 butler-sos --configfile /path/to/my-config.yaml
 ```
+
+::: info Changed in 15.1.2
+Started without `-c`, Butler SOS prints its help text followed by `Error: No config file specified.`, and exits with code 1. Before 15.1.2 it exited with code 0 and gave no reason. See [Which Config File to Use](/v15.0/getting-started/setup/which-config-file#when-no-config-file-is-given).
+:::
 
 ---
 
