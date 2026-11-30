@@ -55,11 +55,11 @@ Docker on Windows is another story - it's there and works great, but not always 
 On a Linux host, a folder mounted into the container must be writable by uid 1000, the user Butler SOS runs as in the container. See [Log files and crash dumps in the container](#log-files-and-crash-dumps-in-the-container).
 :::
 
-1. Copy [docker-compose.yml](https://github.com/ptarmiganlabs/butler-sos/blob/master/v15.0/docker-compose/docker-compose.yml) from the GitHub repository to the Butler SOS directory that was created above. The directory where the docker-compose file is stored is the 'root' directory of Butler SOS - everything else is relative to this directory.
+1. Create a `docker-compose.yml` file like the one shown below in the Butler SOS directory that was created above. The [Docker Compose examples](https://github.com/ptarmiganlabs/butler-sos/tree/master/docs/docker-compose) in the GitHub repository are another good starting point. The directory where the docker-compose file is stored is the 'root' directory of Butler SOS - everything else is relative to this directory.
 
 2. Adapt the docker-compose file as needed (usually no changes are needed if you want to run the latest version of Butler SOS).
 
-3. Copy the [YAML config file](https://github.com/ptarmiganlabs/butler-sos/blob/master/src/config/production_template.yaml) from the GitHub repository into the ./config directory, rename it to `production.yaml` (or something else, as long as it matches the NODE_ENV environment variable set in the `docker-compose.yml` file) and edit it as needed. Note that for the Docker setup the path to certificates (as specified in the YAML config file) should be `/nodeapp/config/certificate/` (this is the Docker container's internal path to the certificate directory).
+3. Copy the [YAML config file](https://github.com/ptarmiganlabs/butler-sos/blob/master/src/config/production_template.yaml) from the GitHub repository into the ./config directory, rename it to `production.yaml` (or something else, as long as it matches the file name given with `--configfile` in the `docker-compose.yml` file) and edit it as needed. Note that for the Docker setup the path to certificates (as specified in the YAML config file) should be `/nodeapp/config/certificate/` (this is the Docker container's internal path to the certificate directory).
 
 4. Edit the config file above as needed, with respect to your local Sense environment, folder paths etc. The provided template file has reasonable default settings where possible, but there are also a number of paths, passwords etc that must be configured.
 
@@ -118,8 +118,6 @@ services:
             # Make config file and log files accessible outside of container
             - "./config:/nodeapp/config"
             - "./log:/nodeapp/log"
-        environment:
-            - "NODE_ENV=production" # Means that Butler SOS will read config data from production.yaml
         logging:
             driver: "json-file"
             options:
@@ -193,7 +191,7 @@ Starting butler-sos ... done
 
 Setting the log level to info in the config file will reduce log output.
 
-The Docker container implements Docker healthchecks, which means you can run `docker ps` to see whether the container is healthy or not (assuming Docker healthchecks are enabled in the config file, of course):
+The Docker container implements Docker healthchecks, which means you can run `docker ps` to see whether the container is healthy or not. The healthcheck follows the `Butler-SOS.dockerHealthCheck` settings in the config file; see [Docker Healthcheck](/v15.0/getting-started/setup/docker-healthcheck#how-the-image-s-healthcheck-uses-these-settings):
 
 ```bash
 ➜  butler-sos-docker docker ps
@@ -201,6 +199,162 @@ CONTAINER ID   IMAGE                             COMMAND                  CREATE
 9d2253511a24   ptarmiganlabs/butler-sos:latest   "docker-entrypoint.s…"   About a minute ago   Up 17 seconds (healthy)             butler-sos
 ➜  butler-sos-docker
 ```
+
+## What is in the image
+
+The image is built on Debian Linux, and only Node.js itself is added to it. For the results of vulnerability scans of the image, see [Build Security](/v15.0/concepts/build-security#vulnerability-scan-results).
+
+### No npm, npx, Corepack or Yarn
+
+::: info Changed in 15.1.1
+Before Butler SOS 15.1.1, the Docker image was built on the official Node.js image and included npm, npx, Corepack and Yarn.
+:::
+
+The Butler SOS Docker image does not contain the Node.js package managers: **npm**, **npx**,
+**Corepack** and **Yarn**. Butler SOS itself does not use any of them while it runs, so for most
+installations nothing changes: the container starts, runs and reports its health exactly as before.
+
+#### Why they were removed
+
+The Docker image used to be built on the official Node.js image, and that image ships with npm,
+Corepack and Yarn. They come with their own supporting packages, separate from the ones Butler SOS
+uses. Butler SOS installs everything it needs while the image is being built, and never calls a
+package manager afterwards — yet all of them were still present in every published image.
+
+That matters when you scan the image for known vulnerabilities, as many organisations do before
+running a container. A scan of the Butler SOS 15.1.0 image with Trivy reported 24 findings rated
+HIGH or CRITICAL. Eleven of them, one of them CRITICAL, were in npm's own supporting packages
+(`tar`, `undici`, `brace-expansion` and `ip-address`), not in Butler SOS. They could not be fixed
+by updating Butler SOS, because Butler SOS does not control which versions npm brings along.
+
+The image is now built on Debian Linux directly, and only Node.js itself is added to it. The
+package managers are not just hidden: they are not part of the image at all.
+
+#### What stays the same
+
+- The container's start command and its health check both call Node.js directly, and Node.js is
+  still in the image.
+- Butler SOS still runs as the user `node`, with user and group ID 1000. Files it writes to
+  mounted volumes keep the same ownership as before.
+- A command you give the container, in Docker Compose or on the `docker run` command line, is
+  handled exactly as before.
+
+#### What you need to do
+
+Nothing, if you run the Butler SOS container in the usual way — with `docker run`, Docker Compose
+or similar — and configure it through its YAML config file.
+
+Check your setup if any of these apply to you, because each now fails with an error saying that
+`npm`, `npx` or `yarn` is not found:
+
+- **You build your own image on top of the Butler SOS image.** A Dockerfile that starts with
+  `FROM ptarmiganlabs/butler-sos` and then runs `npm install`, `npx` or `yarn` no longer builds.
+  Install the extra packages in a separate build stage based on the official Node.js image, and
+  copy the result into your image, or ask yourself whether you still need them.
+- **You override the container's command.** A Docker Compose `command:`, a Kubernetes `command` or
+  `args`, or a `docker run` command line that starts Butler SOS through `npm start`, `npm run` or
+  `npx` no longer works. Call Node.js directly instead, for example:
+
+    ```yaml
+    command: ['node', 'src/butler-sos.js', '-c', '/nodeapp/config/production.yaml']
+    ```
+
+- **You open a shell inside the running container** (for example with `docker exec`) and type
+  `npm`, `npx` or `yarn`. If you were doing this for troubleshooting, use `node` instead, which is
+  still available:
+
+    ```bash
+    docker exec -it butler-sos node --version
+    ```
+
+    (Replace `butler-sos` with the name of your container.)
+
+### Node.js 24.22.1 and blocked emSign certificates
+
+::: info Changed in 15.1.3
+Butler SOS 15.1.3 moved the Docker image from Node.js 24.21.0 to 24.22.1, a security release from 2026-10-20.
+:::
+
+The Butler SOS Docker image runs on Node.js 24.22.1. Earlier images ran on 24.21.0. Node.js
+24.22.1 is a security release from 2026-10-20. Nothing changes in how you run or configure the
+container.
+
+Most installations need to do nothing. There is one change you might notice: Node.js rejects
+certificates issued through eight intermediate certificate authorities of eMudhra (emSign), whose
+private keys were reported compromised in October 2026. If a server that Butler SOS connects to
+has a certificate issued through one of those eight, that connection fails. Other emSign
+certificates are still trusted.
+
+#### What the update fixes
+
+- **Certificate trust.** Node.js carries a blocklist of the eight compromised emSign
+  intermediates. Certificates issued through them could have been forged. Other intermediates
+  under the same emSign roots are not affected.
+- **Compressed data.** A flaw in Brotli decompression (CVE-2026-111497) could let a malicious
+  server run code inside the container.
+- **Server name checks.** Two flaws let a secure (TLS) connection accept a certificate that was
+  issued for a different server name.
+
+#### Who might be affected by the certificate change
+
+Node.js checks the blocklist on every secure connection Butler SOS makes. That includes
+connections whose certificates you trust through your own CA files. So a connection can be
+affected whichever way you trust it.
+
+What matters is whether the server's certificate chain passes through one of the eight blocked
+intermediates:
+
+- **Connections to servers with certificates from your own private CA**, such as the Qlik Sense
+  server certificates you give Butler SOS, are not affected. A private CA is not part of the
+  emSign hierarchy.
+- **Connections to servers with publicly issued certificates** can be affected, if the certificate
+  was issued by emSign. Typical examples are InfluxDB (a cloud service, or a server with a public
+  certificate), MQTT brokers reached over TLS, New Relic, and webhooks or other HTTPS endpoints
+  you have configured. The same applies if you have added an emSign certificate to a CA file of
+  your own.
+
+Few public servers use emSign certificates, so most installations will see no difference.
+
+#### How to check a server's certificate
+
+Run this from any machine with OpenSSL. Replace the host name and port with those of the server
+Butler SOS connects to:
+
+```bash
+openssl s_client -connect influxdb.example.com:443 -showcerts </dev/null 2>/dev/null | grep -E '^ *(s|i):'
+```
+
+The `i:` lines show who issued each certificate in the chain:
+
+- **No output at all:** the check did not reach the server's certificate. A wrong host name or
+  port, a firewall, or a failed connection gives this result, and it tells you nothing about the
+  certificate. Correct the host name and port and run the command again. To see why it failed,
+  run it without `2>/dev/null`.
+- **`i:` lines are shown, and none mentions emSign or eMudhra:** the connection is not affected.
+- **A line mentions emSign or eMudhra:** the connection might be affected, but this alone does not
+  prove it, because only eight of emSign's intermediates are blocked. Confirm it in one of two
+  ways:
+    - Run the new Butler SOS release in a test environment against that server, and look for the
+      error described below.
+    - Ask whoever runs the server, or emSign, whether the certificate was issued through one of the
+      intermediates distrusted in October 2026.
+
+#### What you see if a connection is affected
+
+Butler SOS logs an error for that connection, because the certificate can no longer be verified.
+The error says that the certificate has been revoked (`CERT_REVOKED`). Other connections keep
+working.
+
+#### What to do
+
+If a connection is affected, ask whoever runs that server to replace its certificate with one that
+does not chain through a blocked intermediate. A certificate that emSign reissues through one of
+its unaffected intermediates works too. Certificates that only look similar, for example other
+emSign certificates, do not need replacing.
+
+Do not work around the failure by turning off certificate checking for that connection. These
+eight intermediates were blocked because certificates issued through them can no longer be relied
+on.
 
 ## Log files and crash dumps in the container
 
