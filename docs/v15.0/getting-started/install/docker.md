@@ -197,3 +197,9 @@ CONTAINER ID   IMAGE                             COMMAND                  CREATE
 9d2253511a24   ptarmiganlabs/butler-sos:latest   "docker-entrypoint.s…"   About a minute ago   Up 17 seconds (healthy)             butler-sos
 ➜  butler-sos-docker
 ```
+
+## Container log output
+
+What Butler SOS prints to the console is what `docker logs` shows.
+
+- **One line per error.** Since Butler SOS 15.1.2, errors in Docker are logged without a stack trace. See [One line per error in Docker](/v15.0/getting-started/setup/logging#one-line-per-error-in-docker).
