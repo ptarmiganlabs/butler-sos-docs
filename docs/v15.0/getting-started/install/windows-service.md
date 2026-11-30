@@ -326,6 +326,8 @@ the service's `butler-sos-service.out.log` and stops, and Windows keeps restarti
 error: CONFIG VIS: Could not set up config visualisation server on null. listen EADDRINUSE: address already in use 127.0.0.1:3101
 ```
 
+From Butler SOS 15.5.0 the message names the host and port from the config file instead of `null`. See [When the server cannot start](/v15.0/getting-started/setup/config-visualization#when-the-server-cannot-start).
+
 `nodeMetricsPort` needs the most care. With Prometheus turned on, Butler SOS serves a second
 endpoint, for its own Node.js metrics, on port 9001, also when `nodeMetricsPort` is not in the
 config file at all: the template has it commented out. So with Prometheus on in more than one
