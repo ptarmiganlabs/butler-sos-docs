@@ -17,6 +17,44 @@ A sample config file is included in the release ZIP files, and also [available o
 - **Conditional validation**: Starting with Butler SOS 12.0.0, configuration settings for disabled features are not validated for format or types. This means you can leave placeholder values for features you have disabled without getting validation errors
 - **Optional lists can be left empty**: Starting with Butler SOS 15.1.0, an optional list setting whose entries are all commented out, as many are in the config template, means "nothing configured". See [Optional list settings can be left empty](/v15.0/getting-started/setup/verify-config-file#optional-list-settings-can-be-left-empty)
 
+## Interval settings
+
+::: info Changed in 15.4.0
+Before Butler SOS 15.4.0, a value of `0`, a negative number, or a very large number, for example one with a few zeros too many, was accepted. The timer that uses the value then ran every millisecond, not at the interval meant. Depending on the setting, that meant polling the Qlik Sense servers' APIs, or writing to InfluxDB, a thousand times a second.
+:::
+
+Several config settings say how often Butler SOS does something, in milliseconds. The largest delay a timer can have is 2,147,483,647 milliseconds, about 24.8 days.
+
+These settings must be between **1000** (1 second) and **2147483647** (about 24.8 days):
+
+| Setting                                                                      | What it sets                                                |
+| ---------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `Butler-SOS.serversToMonitor.pollingInterval`                                | How often the Qlik Sense servers' health API is polled      |
+| `Butler-SOS.userSessions.pollingInterval`                                    | How often user sessions are polled                          |
+| `Butler-SOS.appNames.extractInterval`                                        | How often app names are read from Qlik Sense                |
+| `Butler-SOS.qlikSenseEvents.influxdb.writeFrequency`                         | How often event counts are written to InfluxDB              |
+| `Butler-SOS.userEvents.udpServerConfig.queueMetrics.influxdb.writeFrequency` | How often user-event queue metrics are written to InfluxDB  |
+| `Butler-SOS.logEvents.udpServerConfig.queueMetrics.influxdb.writeFrequency`  | How often log-event queue metrics are written to InfluxDB   |
+| `Butler-SOS.auditEvents.queue.queueMetrics.influxdb.writeFrequency`          | How often audit-event queue metrics are written to InfluxDB |
+
+The write frequencies of the audit event destinations, `Butler-SOS.auditEvents.destination.<influxdb, parquet or qvd>.<metadata or objectdata>.writeFrequency`, can still be `0`, which turns their timed writes off. They can't be larger than 2147483647.
+
+A value outside the range is reported when Butler SOS starts, or when you run it with `--check-config`, with its line in the config file:
+
+```
+Config file /opt/butler-sos/config/production.yaml has 2 problems:
+
+  line 590, col 9  Butler-SOS.appNames.extractInterval
+                   is 6000000000, but must be at most 2147483647.
+
+  line 606, col 9  Butler-SOS.serversToMonitor.pollingInterval
+                   is 0, but must be at least 1000.
+```
+
+A setting in a section that is turned off, for example `userEvents` with `enable: false`, is not checked this closely.
+
+Intervals from the config template (between 20 and 60 seconds), or anything from one second up, need no change. **Before upgrading,** you can run the new version with `--check-config` against your config file. A setting outside the range is reported, and Butler SOS would not start with it until it is fixed.
+
 ## Configuration Sections
 
 ### Top Level Settings
@@ -155,7 +193,7 @@ Shared settings for user and log events, including InfluxDB write frequency and 
 | Parameter | Description |
 | --------- | ----------- |
 | `influxdb.enable` | Should summary (counter) of user/log events, and rejected events be stored in InfluxDB? `true`/`false` |
-| `influxdb.writeFrequency` | How often (milliseconds) should event counts be written to InfluxDB? |
+| `influxdb.writeFrequency` | How often (milliseconds) should event counts be written to InfluxDB? 1000 to 2147483647, see [Interval settings](#interval-settings) |
 | `eventCount.enable` | Should event count be stored in InfluxDB? `true`/`false` |
 | `eventCount.influxdb.measurementName` | Name of the InfluxDB measurement where event count is stored (default: `event_count`) |
 | `eventCount.influxdb.tags` | Tags added to the data before it's stored in InfluxDB |
@@ -185,7 +223,7 @@ Butler SOS uses an internal message queue to handle incoming user events. This e
 | `udpServerConfig.enableSourceValidation`       | Enable source IP validation for incoming UDP messages. When `true`, Butler SOS resolves `allowedSources` at startup and rejects non-matching sender IPs. If no sources are configured or resolved, validation is disabled at startup. Default: `false` |
 | `udpServerConfig.allowedSources`               | List of allowed IPv4 addresses or hostnames. Hostnames are resolved to IPv4 at startup; unresolved entries are skipped. |
 | `udpServerConfig.queueMetrics.influxdb.enable` | Store queue metrics in InfluxDB (default: false)                                                                              |
-| `udpServerConfig.queueMetrics.influxdb.writeFrequency` | How often to write queue metrics in ms (default: 20000)                                                                    |
+| `udpServerConfig.queueMetrics.influxdb.writeFrequency` | How often to write queue metrics in ms (default: 20000). 1000 to 2147483647, see [Interval settings](#interval-settings) |
 | `udpServerConfig.queueMetrics.influxdb.measurementName` | InfluxDB measurement name for queue metrics (default: user_events_queue)                                                  |
 | `udpServerConfig.queueMetrics.influxdb.tags`     | Optional static tags for queue metrics                                                                                    |
 | `tags`                                          | Array of tags (tagName/tagValue pairs) added to each user event before sending to InfluxDB                                            |
@@ -228,7 +266,7 @@ Butler SOS uses an internal message queue to handle incoming log events. This en
 | `udpServerConfig.enableSourceValidation`       | Enable source IP validation for incoming UDP messages. When `true`, Butler SOS resolves `allowedSources` at startup and rejects non-matching sender IPs. If no sources are configured or resolved, validation is disabled at startup. Default: `false` |
 | `udpServerConfig.allowedSources`               | List of allowed IPv4 addresses or hostnames. Hostnames are resolved to IPv4 at startup; unresolved entries are skipped. |
 | `udpServerConfig.queueMetrics.influxdb.enable` | Store queue metrics in InfluxDB (default: false)                                                                              |
-| `udpServerConfig.queueMetrics.influxdb.writeFrequency` | How often to write queue metrics in ms (default: 20000)                                                                    |
+| `udpServerConfig.queueMetrics.influxdb.writeFrequency` | How often to write queue metrics in ms (default: 20000). 1000 to 2147483647, see [Interval settings](#interval-settings) |
 | `udpServerConfig.queueMetrics.influxdb.measurementName` | InfluxDB measurement name for queue metrics (default: log_events_queue)                                                   |
 | `udpServerConfig.queueMetrics.influxdb.tags`     | Optional static tags for queue metrics                                                                                    |
 | `tags`                                            | Array of tags (tagName/tagValue pairs) added to each log event before sending to InfluxDB                                            |
@@ -420,7 +458,7 @@ The `errorTracking.enable` setting is a **master switch** — when `false`, all 
 | Parameter              | Description                                                               |
 | ---------------------- | ------------------------------------------------------------------------- |
 | `enableAppNameExtract` | Should app names be extracted from Qlik Sense server? `true`/`false`      |
-| `extractInterval`      | How often (milliseconds) should app names be extracted from Sense server? |
+| `extractInterval`      | How often (milliseconds) should app names be extracted from Sense server? 1000 to 2147483647, see [Interval settings](#interval-settings) |
 | `hostIP`               | IP or FQDN of Sense server from which app names should be extracted       |
 
 ---
@@ -432,7 +470,7 @@ Extract user session data per virtual proxy.
 | Parameter              | Description                                                        |
 | ---------------------- | ------------------------------------------------------------------ |
 | `enableSessionExtract` | Should user session data be extracted? `true`/`false`              |
-| `pollingInterval`      | How often (milliseconds) to poll for user session data             |
+| `pollingInterval`      | How often (milliseconds) to poll for user session data. 1000 to 2147483647, see [Interval settings](#interval-settings) |
 | `excludeUser`          | Array of users (directory/userId pairs) that should be disregarded |
 
 ---
@@ -441,7 +479,7 @@ Extract user session data per virtual proxy.
 
 | Parameter                               | Description                                                                                                                                                               |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pollingInterval`                       | How often to query the Sense healthcheck API                                                                                                                              |
+| `pollingInterval`                       | How often (milliseconds) to query the Sense healthcheck API. 1000 to 2147483647, see [Interval settings](#interval-settings) |
 | `rejectUnauthorized`                    | Set to `false` to ignore warnings/errors caused by Qlik Sense's self-signed certificates. Set to `true` if the Qlik Sense root CA is available on the Butler SOS computer |
 | `serverTagsDefinition`                  | List of tags to add to each server when storing data in InfluxDB. All tags defined here MUST be present in each server's definition section. May be left empty. See [Server tag checks](/v15.0/getting-started/setup/verify-config-file#server-tag-checks) |
 | `servers`                               | Array of servers to monitor. For each server, a set of properties MUST be defined                                                                                         |

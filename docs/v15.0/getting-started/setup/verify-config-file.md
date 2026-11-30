@@ -395,6 +395,9 @@ an example.
 template has placeholders such as `<IP or FQDN>`. Every one of them must be replaced with a real
 value.
 
+The interval settings, which say how often Butler SOS does something, have a range of their own.
+See [Interval settings](/v15.0/reference/config-file-format#interval-settings) in the config file reference.
+
 #### Settings that do not fit together
 
 Some problems are not about one setting on its own, but about two settings that cannot be used
