@@ -20,6 +20,15 @@ This page describes:
 Before Butler SOS 15.1.0, every rate-limited request was logged as an `error` with a full stack trace. See [What the server logs](#what-the-server-logs).
 :::
 
+## Scope
+
+The HTTP rate limiter applies to these endpoints:
+
+- `POST /api/v1/audit-event`
+- `GET /api/v1/test-connection`
+
+The limit is tracked per client IP address.
+
 ## Configuration
 
 All HTTP rate-limit settings live under `Butler-SOS.auditEvents.rateLimit`:
