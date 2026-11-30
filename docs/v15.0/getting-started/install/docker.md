@@ -193,7 +193,7 @@ Starting butler-sos ... done
 
 Setting the log level to info in the config file will reduce log output.
 
-The Docker container implements Docker healthchecks, which means you can run `docker ps` to see whether the container is healthy or not (assuming Docker healthchecks are enabled in the config file, of course):
+The Docker container implements Docker healthchecks, which means you can run `docker ps` to see whether the container is healthy or not. The healthcheck follows the `Butler-SOS.dockerHealthCheck` settings in the config file; see [Docker Healthcheck](/v15.0/getting-started/setup/docker-healthcheck#how-the-image-s-healthcheck-uses-these-settings):
 
 ```bash
 ➜  butler-sos-docker docker ps
