@@ -145,7 +145,7 @@ Butler SOS uses the **Fastify** web framework with security-focused plugins:
 Butler SOS binaries are signed to ensure integrity and authenticity:
 
 - **macOS**: Signed with an Apple Developer ID certificate and notarized with Apple's Notary Service. The OS can verify the binary has not been tampered with.
-- **Windows**: Signed with SHA1 and SHA256 certificates from trusted certificate authorities.
+- **Windows**: Signed by Ptarmigan Labs AB, with a certificate from Microsoft's identity-verified code-signing service, and timestamped. See [Signed binaries](/v15.0/security#signed-binaries).
 
 ## System Information Security
 
