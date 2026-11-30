@@ -115,7 +115,7 @@ A consequence of this is that all settings are now mandatory, even if you don't 
 6. **Start and verify**: Start the new Butler SOS version and let it run for a few minutes.
    - Review the console logs (or the log files) to make sure there are no warnings or errors.
    - If there are warnings or errors it can be helpful to start Butler SOS with more verbose logging.  
-     Adding `--log-level verbose` or even `--log-level debug` will give you more details on what Butler SOS is doing and what might be causing the problems you are experiencing.
+     Adding `--loglevel verbose` or even `--loglevel debug` will give you more details on what Butler SOS is doing and what might be causing the problems you are experiencing.
 
 ## Finally: When Things Aren't Working - Check the Logs
 
@@ -143,7 +143,7 @@ Butler SOS is pretty good at figuring out what is wrong with the config file, bu
 
 1. **Double check** your config file, then triple check it.
 2. **Read the logs** carefully when starting Butler SOS.
-3. **Use verbose logging**: If you need more details, start Butler SOS with the `--log-level verbose` or even `--log-level debug` options to get more details on what's going on.
+3. **Use verbose logging**: If you need more details, start Butler SOS with the `--loglevel verbose` or even `--loglevel debug` options to get more details on what's going on.
 4. **Get help**: If things still don't work you can post a question in the [Butler SOS forums](https://github.com/ptarmiganlabs/butler-sos/discussions/categories/q-a).
 
 By sharing your installation and upgrade challenges/issues you enable future improvements, which will benefit both yourself and others.
