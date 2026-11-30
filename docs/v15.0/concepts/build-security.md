@@ -6,7 +6,7 @@ Butler SOS takes a security-first approach throughout its development lifecycle.
 
 Butler SOS is continuously monitored for security issues using multiple scanning tools:
 
-- **Trivy** scans Docker images on every release. Builds are blocked if critical or high vulnerabilities are found, ensuring that images on Docker Hub are safe to deploy.
+- **Trivy** scans Docker images on every release. Builds are blocked if critical or high vulnerabilities are found, ensuring that images on Docker Hub are safe to deploy. A finding that cannot be reached through Butler SOS, and has no fix in a Debian base image yet, can be accepted for a limited time; see [Vulnerability scan results](#vulnerability-scan-results).
 - **Snyk** and **npm audit** continuously scan the codebase and dependencies for known vulnerabilities.
 - **Dependabot** opens weekly pull requests to keep dependencies up to date, reducing exposure to newly discovered vulnerabilities.
 
@@ -47,6 +47,52 @@ For reference deployments with recommended security configurations, see the [Doc
 
 If your organisation scans container images before running them, these are the results of scanning the Butler SOS images with Trivy. They count only findings rated HIGH or CRITICAL for which a fixed version exists. Other scanners, or other scan settings, may report different totals.
 
+#### Butler SOS 15.5.0: fewer findings in `perl-base` and `apt`
+
+::: info Changed in 15.5.0
+Butler SOS 15.5.0 moved the Docker image to a newer Debian base image.
+:::
+
+The Butler SOS Docker image is built on Debian Linux. This release moves it to a newer Debian
+build, which includes fixed versions of two operating-system packages: `perl-base` and `apt`.
+Nothing changes in how you run or configure the container.
+
+The visible effect is in vulnerability scans: if your organisation scans container images before
+running them, this release reports fewer findings than 15.4.0.
+
+Scanned with Trivy on 2026-11-30, the Butler SOS 15.4.0 image has 15 findings rated HIGH or
+CRITICAL. In this release:
+
+| Where the findings were                                                    | 15.4.0 | This release |
+| -------------------------------------------------------------------------- | -----: | -----------: |
+| `perl-base`, the core of the Perl programming language                     |      7 |            0 |
+| `apt` and `libapt-pkg6.0`, Debian's package installer                      |      2 |            0 |
+| `libpam0g` and the other PAM packages, which handle logging in to a system |      4 |            4 |
+| `libzstd1`, a data compression library                                     |      1 |            1 |
+| `zlib1g`, a data compression library                                       |      1 |            1 |
+| **Total**                                                                  | **15** |        **6** |
+
+The `zlib1g` finding was published on 2026-11-30, so a scan of 15.4.0 made before then shows 14.
+These numbers count only findings for which a fixed version exists. Other scanners, or other scan
+settings, may report different totals.
+
+Six findings remain, all in operating-system packages that Debian installs in every system:
+
+- **The PAM packages** (`libpam0g`, `libpam-modules`, `libpam-modules-bin` and `libpam-runtime`)
+  handle logging in to a Linux system. Nothing logs in to the Butler SOS container: it starts
+  Butler SOS directly.
+- **`libzstd1`** and **`zlib1g`** are compression libraries used by Debian's package tools. Those
+  tools never run in the container. Butler SOS doesn't use either library: the Node.js runtime
+  it runs on has its own copies of both.
+
+None of these can be reached through Butler SOS.
+
+Debian has released fixed versions of all of them, but so far only as security updates. They are not yet
+included in any Debian base image, and are expected in one after Debian's next point release.
+Butler SOS moves to newer Debian base images as they are published, so a later release is
+expected to include the fixes. Check the release notes of later versions, or scan the image of a
+newer release yourself, to confirm.
+
 #### Butler SOS 15.1.1: updated operating-system packages, and no npm
 
 ::: info Changed in 15.1.1
@@ -76,13 +122,9 @@ settings, may report different totals.
 
 Removing npm is described on its own: see [No npm, npx, Corepack or Yarn](/v15.0/getting-started/install/docker#no-npm-npx-corepack-or-yarn).
 
-The seven remaining findings are all in `perl-base`. Debian installs it in every system as an
+The seven remaining findings were all in `perl-base`. Debian installs it in every system as an
 essential package; Butler SOS never runs Perl, so none of these can be reached through Butler SOS.
-
-Debian has released a fixed version of `perl-base`, but it was not yet included in the Debian base
-image when this release was built. Butler SOS moves to newer Debian base images as they are
-published, so a later release is expected to include the fix. Check the release notes of later
-versions, or scan the image of a newer release yourself, to confirm.
+The fixed `perl-base` arrived with Butler SOS 15.5.0, above.
 
 ## VirusTotal Scanning
 
