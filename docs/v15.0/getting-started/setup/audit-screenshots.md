@@ -88,6 +88,8 @@ After configuring screenshot downloads:
 | Redirect blocked | Missing hostname in `allowedImageDownloadHosts` |
 | QPS ticket request fails | Certificate or QPS connectivity problem |
 | Blank or wrong screenshot with fixed credentials | The screenshot URL is user-scoped and should use `userTicket` |
+| Event refused with `Payload validation failed` naming `/event/crop` | Crop information that fails the checks; see [Checking the crop information](/v15.0/reference/audit-destinations/png/#checking-the-crop-information) |
+| `Screenshot stored as downloaded, untrimmed ...` warning | The image is above the size limit; see [The size limit](/v15.0/reference/audit-destinations/png/#the-size-limit) |
 
 ## Next Step
 
