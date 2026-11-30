@@ -15,6 +15,7 @@ A sample config file is included in the release ZIP files, and also [available o
 - Topic names (e.g. `Butler-SOS.logLevel`) are case sensitive
 - First time Butler SOS starts, it checks if the specified InfluxDB database exists. If not, it creates the database along with a default InfluxDB retention policy based on the time period set in the config file
 - **Conditional validation**: Starting with Butler SOS 12.0.0, configuration settings for disabled features are not validated for format or types. This means you can leave placeholder values for features you have disabled without getting validation errors
+- **Optional lists can be left empty**: Starting with Butler SOS 15.1.0, an optional list setting whose entries are all commented out, as many are in the config template, means "nothing configured". See [Optional list settings can be left empty](/v15.0/getting-started/setup/verify-config-file#optional-list-settings-can-be-left-empty)
 
 ## Configuration Sections
 
@@ -375,7 +376,7 @@ InfluxDB config parameters. These must be correctly defined for any other Influx
 | `host`                              | IP or FQDN of InfluxDB server                                                                                                                    |
 | `port`                              | Port where InfluxDB server is listening. **NOTE:** Must be set to a value (e.g., 8086)                                                           |
 | `version`                           | InfluxDB version. Valid values: `1`, `2` and `3`                                                                                                 |
-| `maxBatchSize`                      | Maximum number of data points to write in a single batch. If a batch fails, progressive retry with smaller sizes will be attempted (default: 1000) |
+| `maxBatchSize`                      | Maximum number of data points to write in a single batch. A whole number between 1 and 10000. If a batch fails, progressive retry with smaller sizes will be attempted (default: 1000). See [`maxBatchSize` is defaulted and repaired](/v15.0/getting-started/setup/verify-config-file#maxbatchsize-is-defaulted-and-repaired) |
 | `v3Config.database`                 | Database name for InfluxDB v3                                                                                                                    |
 | `v3Config.description`              | Description of the InfluxDB database                                                                                                             |
 | `v3Config.token`                    | Token for InfluxDB v3                                                                                                                            |
@@ -442,7 +443,7 @@ Extract user session data per virtual proxy.
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `pollingInterval`                       | How often to query the Sense healthcheck API                                                                                                                              |
 | `rejectUnauthorized`                    | Set to `false` to ignore warnings/errors caused by Qlik Sense's self-signed certificates. Set to `true` if the Qlik Sense root CA is available on the Butler SOS computer |
-| `serverTagsDefinition`                  | List of tags to add to each server when storing data in InfluxDB. All tags defined here MUST be present in each server's definition section                               |
+| `serverTagsDefinition`                  | List of tags to add to each server when storing data in InfluxDB. All tags defined here MUST be present in each server's definition section. May be left empty. See [Server tag checks](/v15.0/getting-started/setup/verify-config-file#server-tag-checks) |
 | `servers`                               | Array of servers to monitor. For each server, a set of properties MUST be defined                                                                                         |
 | `servers[].host`                        | FQDN of server. Domain should match that of the certificate exported from QMC. **NOTE:** Include the port (should be `:4747` unless changed from default)                 |
 | `servers[].serverName`                  | Human friendly server name                                                                                                                                                |
@@ -450,5 +451,5 @@ Extract user session data per virtual proxy.
 | `servers[].userSessions.enable`         | Control whether user session data should be retrieved for this server                                                                                                     |
 | `servers[].userSessions.host`           | Host and port from which to retrieve user session data. Usually `servername.mydomain.net:4243`                                                                            |
 | `servers[].userSessions.virtualProxies` | An array of objects specifying which virtual proxies on this server to retrieve user session data from. Each object has a `virtualProxy` property (e.g. `/`, `/hdr`, `/sales`) |
-| `servers[].serverTags`                  | A list of key-value pairs providing metadata for servers. Can be used in Grafana dashboards                                                                               |
+| `servers[].serverTags`                  | A list of key-value pairs providing metadata for servers. Can be used in Grafana dashboards. Every tag must have a value; `false`, `0` and an empty string are values, a tag with nothing after the colon is not |
 | `servers[].headers`                     | A list of key-value pairs. Headers specified here will be used when retrieving metrics from this Sense server                                                             |
