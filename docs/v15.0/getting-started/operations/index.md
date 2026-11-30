@@ -43,11 +43,17 @@ It is of course also possible to put those commands in a command file (`.bat` on
 
 As Butler SOS is the kind of service that (probably) should always be running on a server, it makes sense running it as a Windows service (or similar mechanism in Linux).
 
-#### Windows: Using NSSM
+#### Windows
 
-On Windows you can use the excellent [NSSM tool](https://nssm.cc) to achieve this, with all the benefits that follow (the service can be monitored using operations tools, automatic restarts etc).
+From version 15.4.0, Butler SOS installs itself as a Windows service, with all the benefits that follow (it starts with the server, is restarted if it stops, and can be monitored using operations tools):
 
-A step-by-step tutorial for running Butler SOS as a Windows service using NSSM is available at [ptarmiganlabs.com](https://ptarmiganlabs.com/running-butler-tools-as-windows-services/).
+```powershell
+.\butler-sos.exe --install-service -c C:\ButlerSOS\config\production.yaml --on-invalid-config wait
+```
+
+From version 15.5.0, one server can run several Butler SOS services, for example one per Qlik Sense environment, each with its own name. See [Windows service](/v15.0/getting-started/install/windows-service) for both.
+
+On earlier versions, use the excellent [NSSM tool](https://nssm.cc). A step-by-step tutorial for running Butler SOS as a Windows service using NSSM is available at [ptarmiganlabs.com](https://ptarmiganlabs.com/running-butler-tools-as-windows-services/).
 
 #### Linux: Using PM2 or Forever
 
