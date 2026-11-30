@@ -51,6 +51,10 @@ Docker on Windows is another story - it's there and works great, but not always 
 ➜  butler-sos-docker
 ```
 
+::: tip Linux hosts: give the log folder to uid 1000
+On a Linux host, a folder mounted into the container must be writable by uid 1000, the user Butler SOS runs as in the container. See [Log files and crash dumps in the container](#log-files-and-crash-dumps-in-the-container).
+:::
+
 1. Copy [docker-compose.yml](https://github.com/ptarmiganlabs/butler-sos/blob/master/v15.0/docker-compose/docker-compose.yml) from the GitHub repository to the Butler SOS directory that was created above. The directory where the docker-compose file is stored is the 'root' directory of Butler SOS - everything else is relative to this directory.
 
 2. Adapt the docker-compose file as needed (usually no changes are needed if you want to run the latest version of Butler SOS).
@@ -197,3 +201,48 @@ CONTAINER ID   IMAGE                             COMMAND                  CREATE
 9d2253511a24   ptarmiganlabs/butler-sos:latest   "docker-entrypoint.s…"   About a minute ago   Up 17 seconds (healthy)             butler-sos
 ➜  butler-sos-docker
 ```
+
+## Log files and crash dumps in the container
+
+::: info Changed in 15.4.0
+Before Butler SOS 15.4.0, a container started without a volume at `/nodeapp/log` stopped at once with exit code 1, because the user Butler SOS runs as could not create that folder.
+:::
+
+The config template writes log files to `log`, which in the container is `/nodeapp/log`. Crash dumps go to `/nodeapp/crash_dumps`.
+
+**The image has both folders,** `/nodeapp/log` and `/nodeapp/crash_dumps`, writable by the user Butler SOS runs as. A container starts with the default config whether or not a volume is mounted there. Without a volume, log files and crash dumps stay inside the container, and are gone when the container is removed. With a volume, they go to the volume.
+
+Before 15.4.0 the image had no such folders, and a container started without a volume at `/nodeapp/log` stopped at once, with exit code 1:
+
+```
+FATAL: Uncaught exception – writing crash dump… Cannot write log files to "/nodeapp/log", set by Butler-SOS.logDirectory: EACCES: permission denied, mkdir '/nodeapp/log/'. Absolute paths are used as given; for a folder inside the Butler SOS folder, use a relative path such as "log".
+```
+
+The advice at the end of that message pointed the wrong way: the setting already was the relative `log`. No crash dump was written either, because the crash dump folder, `/nodeapp/crash_dumps`, couldn't be created for the same reason. The Docker Compose examples mount a volume at `/nodeapp/log`, so they were not affected.
+
+**The error message gives only advice that fits.** The hint about absolute paths appears only when `Butler-SOS.logDirectory` is an absolute path. When the cause is a missing permission (`EACCES` or `EPERM`), the message says which user needs write access:
+
+```
+Cannot write log files to "/nodeapp/log", set by Butler-SOS.logDirectory: EACCES: permission denied, mkdir '/nodeapp/log/'. The user Butler SOS runs as needs permission to create and write that folder. In the Docker image that user is "node", uid 1000, so a folder mounted there from a Linux host must be writable by uid 1000.
+```
+
+What to do:
+
+- **To keep the log files,** mount a volume at `/nodeapp/log`, as the Docker Compose examples do, and at `/nodeapp/crash_dumps` if you want to keep crash dumps too.
+- **On a Linux host, with a folder from the host mounted there** (a bind mount, such as `./log:/nodeapp/log`): the folder must be writable by uid 1000, the user Butler SOS runs as in the container. Docker creates a missing bind-mount folder as `root`, so create it first and give it to uid 1000:
+
+  ```bash
+  mkdir -p ./log
+  sudo chown 1000:1000 ./log
+  ```
+
+  A named volume, such as `butler-sos-log:/nodeapp/log`, needs nothing: Docker gives it the owner of the folder in the image.
+
+If you set `Butler-SOS.logDirectory` to a full path, mount the volume at that path instead. See [Where log files go](/v15.0/getting-started/setup/logging#where-log-files-go).
+
+## Container log output
+
+What Butler SOS prints to the console is what `docker logs` shows.
+
+- **Plain text.** Since Butler SOS 15.5.0, the log levels are not coloured when the output is not a terminal, so `docker logs` has no colour codes. Starting the container with `docker run -t`, or `tty: true` in Docker Compose, makes the output a terminal, and the colour codes come back. See [Colour only in a terminal](/v15.0/getting-started/setup/logging#colour-only-in-a-terminal).
+- **One line per error.** Since Butler SOS 15.1.2, errors in Docker are logged without a stack trace. See [One line per error in Docker](/v15.0/getting-started/setup/logging#one-line-per-error-in-docker).

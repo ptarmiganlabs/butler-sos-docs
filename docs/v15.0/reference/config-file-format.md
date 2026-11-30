@@ -63,7 +63,7 @@ Intervals from the config template (between 20 and 60 seconds), or anything from
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | `logLevel`      | The level of detail in logs. Possible values: `silly`, `debug`, `verbose`, `info`, `warn`, `error` (in order of decreasing detail) |
 | `fileLogging`   | `true`/`false` to enable/disable logging to disk file                                                                              |
-| `logDirectory`  | Subdirectory where log files are stored                                                                                            |
+| `logDirectory`  | Folder where log files are stored. A relative path (default `log`) starts from the Butler SOS folder; a full path is used as given. See [Where log files go](/v15.0/getting-started/setup/logging#where-log-files-go) |
 | `anonTelemetry` | Can Butler SOS share anonymous data about itself with the Butler SOS project? More info in [telemetry docs](/v15.0/about/telemetry) |
 
 ---
