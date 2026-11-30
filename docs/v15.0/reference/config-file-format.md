@@ -401,6 +401,8 @@ If enabled, select Butler SOS metrics will be exposed on a Prometheus compatible
 | `enable`  | Should health metrics be made available on a Prometheus compatible endpoint? `true`/`false`                                                  |
 | `host`    | Hostname or IP on which the Prometheus endpoint should be available. Using a specific FQDN (e.g. `butler-sos.mycompany.net`) is recommended. |
 | `port`    | Port on which the Prometheus endpoint will be available. Default 9842                                                                        |
+| `nodeMetricsHost` | Optional. IP address the Node.js metrics endpoint listens on. Default `0.0.0.0`. Does not follow `host`. See [The Node.js metrics endpoint](/v15.0/getting-started/setup/prometheus#the-node-js-metrics-endpoint) |
+| `nodeMetricsPort` | Optional. Port the Node.js metrics endpoint listens on. Default `9001` |
 
 ---
 

@@ -24,6 +24,8 @@ http://192.168.1.168:9842/metrics
 
 This is the web page Prometheus will scrape and ingest into its time-series database.
 
+Butler SOS also starts a second endpoint, for [Node.js metrics](#node-js-metrics) about the Butler SOS process itself, on port 9001 by default.
+
 ## Prometheus Concepts
 
 In contrast to InfluxDB, to which Butler SOS pushes data, Prometheus works the other way around. The Prometheus server is responsible for gathering data exposed by the systems being monitored (in this case, Butler SOS).
@@ -81,7 +83,7 @@ Most of the metrics come from Qlik Sense's [health check API](https://help.qlik.
 
 ## Node.js Metrics
 
-A set of Node.js-specific metrics are also available on Butler SOS' Prometheus endpoint. These provide insight into the Butler SOS process itself.
+A set of Node.js-specific metrics provide insight into the Butler SOS process itself. They are served on a separate endpoint, the Node.js metrics endpoint, which listens on `0.0.0.0` port `9001` by default. It does **not** follow the `prometheus.host` setting; use `prometheus.nodeMetricsHost` and `nodeMetricsPort` to change it. See [The Node.js metrics endpoint](/v15.0/getting-started/setup/prometheus#the-node-js-metrics-endpoint).
 
 These are described in the "Default metrics" section of the [prom-client documentation](https://github.com/siimon/prom-client).
 
