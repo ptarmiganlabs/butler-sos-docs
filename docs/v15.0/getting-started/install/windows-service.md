@@ -226,6 +226,13 @@ If services.msc is open, Windows may list the service until it is closed.
 - A service that Butler SOS did not install, for example one set up by hand with another
   wrapper, is left alone. Remove it the way it was set up, for example with
   `sc.exe delete butler-sos`.
+- The wrapper removes the service its `butler-sos-service.xml` names. If that file names another
+  service, for example because a `service` folder was copied from another instance, Butler SOS
+  runs nothing and says so, rather than stop and remove the other service:
+
+  ```text
+  The butler-sos-prod service runs the wrapper in C:\ButlerSOS\prod\config\service-butler-sos-prod, but that wrapper's XML file is for the service butler-sos-dev. Running it would stop and remove butler-sos-dev instead, so nothing was changed. Put back the XML file the butler-sos-prod service was installed with, or remove that service with: sc.exe delete butler-sos-prod
+  ```
 
 ## Several Butler SOS services on one server
 
@@ -245,8 +252,10 @@ Three options, used with `--install-service`, set that:
 | `--service-display-name <text>` | The name `services.msc` shows                                                             | The service name                                                                              |
 | `--service-description <text>`  | The description `services.msc` shows                                                      | _Butler SOS: real-time operational metrics and events from Qlik Sense Enterprise on Windows._ |
 
-- **The service name** is 1 to 256 letters (A to Z), digits, `-`, `_` and `.`, with no spaces. It
+- **The service name** is 1 to 80 letters (A to Z), digits, `-`, `_` and `.`, with no spaces. It
   starts with a letter or a digit, and does not end with `.`. For example: `butler-sos-prod`.
+  Windows allows longer names, but the name is also part of the service's folder, and the service
+  wrapper cannot use paths longer than 260 characters.
   Windows does not tell upper and lower case apart, so `Butler-SOS-Prod` is the same service as
   `butler-sos-prod`.
 - **The display name and description** can be any text, with spaces, but no line breaks and no
@@ -484,7 +493,7 @@ Names and texts it cannot use are refused before anything is installed:
 
 ```text
 PS> .\butler-sos.exe --install-service -c .\config\production.yaml --service-name "butler sos prod"
-The service name "butler sos prod" cannot be used. A service name is 1 to 256 letters, digits, "-", "_" and ".", with no spaces, starts with a letter or digit, and does not end with ".". For example: butler-sos-prod
+The service name "butler sos prod" cannot be used. A service name is 1 to 80 letters, digits, "-", "_" and ".", with no spaces, starts with a letter or digit, and does not end with ".". For example: butler-sos-prod
 No service was installed.
 ```
 
@@ -591,13 +600,14 @@ wrapper that does not match.
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `--install-service needs an elevated prompt`                                                                                                               | Open PowerShell or the Command Prompt with _Run as administrator_.                                                                                                                                                                                                                          |
 | `A service named ... exists already, and runs ...`                                                                                                         | Remove the existing service first, or install this one with another `--service-name`.                                                                                                                                                                                                       |
-| `The service name "..." cannot be used.`                                                                                                                   | Use only letters A to Z, digits, `-`, `_` and `.`, with no spaces. Start with a letter or digit, and do not end with `.`.                                                                                                                                                                   |
+| `The service name "..." cannot be used.`                                                                                                                   | Use 1 to 80 letters A to Z, digits, `-`, `_` and `.`, with no spaces. Start with a letter or digit, and do not end with `.`.                                                                                                                                                                |
 | `The display name contains "%"` (or `The description`)                                                                                                     | Leave out the `%`. The service wrapper would read it as an environment variable.                                                                                                                                                                                                            |
 | `--service-name, --service-display-name and --service-description are only used with --install-service or --uninstall-service`                             | Add `--install-service` or `--uninstall-service`.                                                                                                                                                                                                                                           |
 | `The config file did not pass the check, so no service was installed.`                                                                                     | Fix the problems listed above that line, then install again.                                                                                                                                                                                                                                |
 | `--install-service is for Windows only.`                                                                                                                   | On Linux use systemd, on macOS launchd.                                                                                                                                                                                                                                                     |
 | `This build of Butler SOS does not include the service wrapper, WinSW.`                                                                                    | Use a Windows release of Butler SOS.                                                                                                                                                                                                                                                        |
 | `The ... service was not installed by Butler SOS`                                                                                                          | Remove that service the way it was set up. See [Moving from NSSM](#moving-from-nssm-or-another-wrapper).                                                                                                                                                                                    |
+| `... but that wrapper's XML file is for the service ...`                                                                                                   | The service's `butler-sos-service.xml` names another service, and running its wrapper would remove that one. Nothing was changed. Put back the XML file the service was installed with, or remove the service with `sc.exe delete <name>`.                                                  |
 | `The service did not stop, so it was not removed.`                                                                                                         | Stop it from `services.msc`. If it will not stop, end the `butler-sos-service.exe` that runs from that service's folder in Task Manager (the _Details_ tab can show each one's path), and run `--uninstall-service` again straight away: Windows starts the service again after 30 seconds. |
 | `Could not check whether a ... service exists` (or `is installed`)                                                                                         | Butler SOS reads the service's registry entry with PowerShell. The reason follows the message; often PowerShell is blocked by policy.                                                                                                                                                       |
 | `These files could not be removed. Delete them by hand:`                                                                                                   | The service is removed, but a file was still in use. Delete the files listed once nothing uses them.                                                                                                                                                                                        |
