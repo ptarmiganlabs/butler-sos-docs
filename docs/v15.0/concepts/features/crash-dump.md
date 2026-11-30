@@ -30,6 +30,8 @@ Crash dumps serve two purposes:
 - When sharing diagnostic information with the Butler SOS support team
 - When setting up external file-system monitors to alert on service failures
 
+A crash dump is also written when Butler SOS cannot start, for example because of a certificate file it cannot read or a port that is already in use. Butler SOS then exits with code 1, so that Docker and systemd restart policies and monitoring see the failure. See [Startup failures](/v15.0/getting-started/setup/crash-dump#startup-failures).
+
 ## Safe to share — but review first
 
 Crash dumps are designed to be safe to share externally. Butler SOS intentionally excludes sensitive data from every crash dump:

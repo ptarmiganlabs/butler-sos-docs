@@ -136,6 +136,33 @@ Missing entries are shown in the startup log, like this:
 
 In the example above the `Butler-SOS.configVisualisation.enable` entry is missing.  
 Adding that entry to the config file should make Butler SOS start.
+### A Restart Loop After Upgrading
+
+::: info Changed in 15.1.0
+Before Butler SOS 15.1.0, a Butler SOS that could not start stopped, but reported exit code **zero**: a clean exit. Docker `restart: on-failure` and systemd `Restart=on-failure` never restarted it, and monitoring that watched for a non-zero exit saw nothing.
+:::
+
+When Butler SOS cannot start, it exits with code 1 and writes a crash dump describing why. If you run Butler SOS under Docker or systemd with an automatic restart policy, this may look at first like something has broken after an upgrade. It has not.
+
+If Butler SOS fails to start because of something that will not fix itself — a typo in the
+config file, a certificate path that does not exist, a port permanently occupied by another
+service — then under an automatic restart policy it will fail, restart, fail again, and keep
+going. A **crash loop**.
+
+**This is intended behaviour, not a regression.** A service that visibly cannot start is far
+easier to notice and diagnose than one that is silently absent. The loop is the symptom
+surfacing, not the disease.
+
+If you see Butler SOS restarting repeatedly after upgrading:
+
+- **Do not assume the restart policy is misconfigured.** It is working; it is telling you
+  something.
+- **Read the log, or the crash dump**, and find the underlying error. It will almost always be a
+  configuration problem that was already present before the upgrade — it just was not visible.
+- **Fix that, and the loop stops.** Butler SOS was never going to start successfully in this
+  state; previously it just failed quietly.
+
+To have Butler SOS report a config file problem once and stay up instead, start it with `--on-invalid-config wait` (Butler SOS 15.4.0 and later). See [Crash Dump](/v15.0/getting-started/setup/crash-dump#startup-failures) for more on startup failures and restart policies.
 
 ### Troubleshooting Steps
 

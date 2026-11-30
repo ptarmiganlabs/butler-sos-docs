@@ -22,6 +22,99 @@ Before sharing any crash dump file with anyone outside your organization — inc
 | `unhandledRejection` | A rejected Promise had no `.catch()` handler |
 | `logFatal` | Butler SOS deliberately triggered a fatal error before exiting |
 
+## Startup failures
+
+::: info Changed in 15.1.0
+Before Butler SOS 15.1.0, a Butler SOS that could not start stopped, but reported exit code zero — a clean exit — and wrote no crash dump.
+:::
+
+When Butler SOS cannot start, it:
+
+1. **Exits with code 1**, so restart policies and monitoring see a genuine failure.
+2. **Writes a crash dump** to disk recording what went wrong (unless you have disabled crash
+   dumps — see below).
+3. **Logs the error**, as before.
+
+When a program finishes, it hands the operating system a number saying how it went. Zero means
+"finished normally"; anything else means "something went wrong". Restart policies rely on this
+number to decide whether to intervene.
+
+If Butler SOS hit an unrecoverable problem while starting — an unreadable certificate file, a
+port already in use, an InfluxDB it could not reach at startup, a config file it could not make
+sense of — it used to stop, but report **zero**. The consequence:
+
+- **Docker `restart: on-failure` never restarted it.** Docker saw a container that had completed
+  its work and exited successfully, so it left it stopped.
+- **systemd `Restart=on-failure` never restarted it.** Same reasoning.
+- **Monitoring that watched for a non-zero exit saw nothing.**
+
+Restart policies now behave the way you configured them to.
+
+### You may see a restart loop
+
+If Butler SOS fails to start because of something that will not fix itself — a typo in the
+config file, a certificate path that does not exist, a port permanently occupied by another
+service — then under an automatic restart policy it will fail, restart, fail again, and keep
+going. A **crash loop**.
+
+**This is intended behaviour, not a regression.** A service that visibly cannot start is far
+easier to notice and diagnose than one that is silently absent. The loop is the symptom
+surfacing, not the disease.
+
+If you see Butler SOS restarting repeatedly:
+
+- **Do not assume the restart policy is misconfigured.** It is working; it is telling you
+  something.
+- **Read the log, or the crash dump**, and find the underlying error. It will almost always be a
+  configuration problem.
+- **Fix that, and the loop stops.**
+
+```mermaid
+flowchart TD
+    A[Butler SOS starts] --> B{Startup succeeds?}
+    B -- Yes --> C[Runs normally]
+    B -- No --> D[Log the error]
+    D --> E[Write crash dump]
+    E --> F[Exit with code 1]
+    F --> G{Restart policy set?}
+    G -- Yes --> H[Restarted, fails again<br/>= visible crash loop]
+    G -- No --> I[Stays stopped,<br/>non-zero exit recorded]
+    H --> J[Read log or crash dump,<br/>fix the config error]
+```
+
+#### If you would rather it did not loop
+
+Docker's `restart: on-failure` accepts a maximum retry count, and systemd offers
+`StartLimitBurst` and `StartLimitIntervalSec` for the same purpose. Either will stop a
+persistent failure from restarting indefinitely while still letting a transient one recover.
+That is a sensible thing to configure regardless.
+
+For a problem in the config file, Butler SOS 15.4.0 and later can also report the problem once and stay up without starting any of its services. See [Staying up on an invalid config file](/v15.0/getting-started/setup/verify-config-file#staying-up-on-an-invalid-config-file).
+
+Crash dump files are named with a timestamp and a counter, so successive crashes do not
+overwrite each other. **A crash loop will therefore accumulate files** — another reason to cap
+restart attempts, and to check the directory after resolving a startup problem.
+
+### When the crash dump cannot be written
+
+If the crash dump cannot be written — a directory that does not exist, or one the Butler SOS
+user cannot write to — Butler SOS does not treat that as a further error. It still exits with
+code 1 and the error is still in the log. This matters in Docker in particular, where the
+container runs as a non-root user that may not be able to write to the working directory. If you
+want crash dumps from a container, point `crashFileDirectory` at a mounted volume the container
+user can write to.
+
+With `enable: false`, no crash dump is written. The exit code is still 1 and the error is still logged.
+
+### What has not changed
+
+- **Errors after a successful start.** This is about *startup* failures. Once Butler SOS
+  is up and running, a problem with a single destination — InfluxDB briefly unreachable, an MQTT
+  broker restarting — is logged and Butler SOS keeps running.
+- **Normal shutdown.** Stopping Butler SOS deliberately exits with code 0.
+- **Log output.** Startup errors are logged as before. What changed is the exit
+  code and the crash dump, not the logging.
+
 ## Configuration Reference
 
 The `crashFile` section is a mandatory top-level key under `Butler-SOS`.
