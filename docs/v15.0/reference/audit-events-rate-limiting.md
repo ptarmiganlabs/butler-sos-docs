@@ -159,7 +159,7 @@ warn: AUDIT API: HTTP rate limit exceeded ip=192.168.3.250 ... ipViolations=N ..
 |-------|---------|
 | `ip` | Source IP of the rejected request |
 | `key` | Rate-limit key (currently the same as `ip`) |
-| `url` | Request URL (always `/api/v1/audit-event` in this release) |
+| `url` | Request URL, `/api/v1/audit-event` or `/api/v1/test-connection` |
 | `max=N/1m` | The configured maximum per minute |
 | `ipViolations=N` | How many times this IP has been rate-limited so far (counting only rejections, not allowed requests) |
 | `ipFirstViolationAgo=Xs` | Seconds since this IP's first rate-limit hit since it was first observed (state is purged after 15 minutes of inactivity) |
