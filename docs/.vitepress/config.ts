@@ -29,6 +29,9 @@ function createSidebar(p: string) {
             { text: 'Choose Platform', link: `${p}/getting-started/install/choose-platform` },
             { text: 'Docker', link: `${p}/getting-started/install/docker` },
             { text: 'Windows', link: `${p}/getting-started/install/windows` },
+            ...(p !== '/v14.0'
+              ? [{ text: 'Windows service', link: `${p}/getting-started/install/windows-service` }]
+              : []),
             { text: 'Linux & macOS', link: `${p}/getting-started/install/linux-macos` },
             { text: 'InfluxDB & Grafana', link: `${p}/getting-started/install/influxdb-grafana` },
             { text: 'Prometheus & Grafana', link: `${p}/getting-started/install/prometheus-grafana` }

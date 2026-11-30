@@ -17,7 +17,13 @@ The pre-built binaries are available from the [releases page](https://github.com
    4. Click the "Apply" button, then "Ok" to close the properties window
 3. Unzip the zip file
 4. Move the extracted `butler-sos.exe` file to desired location, for example `d:\tools\butler-sos`
-5. Use [nssm](https://nssm.cc/download) or similar tool to install Butler SOS as a Windows service
+5. Install Butler SOS as a Windows service, so that it starts with the server and is restarted if it stops:
+
+   ```powershell
+   .\butler-sos.exe --install-service -c d:\tools\butler-sos\config\production.yaml --on-invalid-config wait
+   ```
+
+   See [Windows service](/v15.0/getting-started/install/windows-service) for what it does, how to remove it, and how to run several Butler SOS services on one server.
 
 <ResponsiveImage
   src="./unblock-butler-sos-windows-1.png"
@@ -48,6 +54,6 @@ For example, if the certificate files exported from Sense are stored in d:\secre
 
 A tool like Butler SOS should of course start automatically when the server it runs on is restarted. This can be achieved in at least a couple of ways:
 
-1. By far the best option is to turn Butler SOS into a Windows service. That way it will be started on server boot, restarted if it fails etc. There are various tools for doing this, with [NSSM](https://nssm.cc/) being a very good one. Butler SOS has been installed in lots of Sense environments this way.
+1. By far the best option is to turn Butler SOS into a Windows service. That way it will be started on server boot, restarted if it fails etc. From version 15.4.0, Butler SOS installs its own service with `--install-service`: see [Windows service](/v15.0/getting-started/install/windows-service). On earlier versions, use a tool such as [NSSM](https://nssm.cc/), as Butler SOS has been installed in lots of Sense environments.
 
 2. You can also use a Node process monitor such as [PM2](http://pm2.keymetrics.io/) to monitor the Butler SOS process, and restart it if it for some reason crashes. PM2 is not entirely easy to use on Windows though.
