@@ -401,6 +401,8 @@ If enabled, select Butler SOS metrics will be exposed on a Prometheus compatible
 | `enable`  | Should health metrics be made available on a Prometheus compatible endpoint? `true`/`false`                                                  |
 | `host`    | Hostname or IP on which the Prometheus endpoint should be available. Using a specific FQDN (e.g. `butler-sos.mycompany.net`) is recommended. |
 | `port`    | Port on which the Prometheus endpoint will be available. Default 9842                                                                        |
+| `nodeMetricsHost` | Optional. IP address the Node.js metrics endpoint listens on. Default `0.0.0.0`. Does not follow `host`. See [The Node.js metrics endpoint](/v15.0/getting-started/setup/prometheus#the-node-js-metrics-endpoint) |
+| `nodeMetricsPort` | Optional. Port the Node.js metrics endpoint listens on. Default `9001` |
 
 ---
 
@@ -414,7 +416,7 @@ InfluxDB config parameters. These must be correctly defined for any other Influx
 | `host`                              | IP or FQDN of InfluxDB server                                                                                                                    |
 | `port`                              | Port where InfluxDB server is listening. **NOTE:** Must be set to a value (e.g., 8086)                                                           |
 | `version`                           | InfluxDB version. Valid values: `1`, `2` and `3`                                                                                                 |
-| `maxBatchSize`                      | Maximum number of data points to write in a single batch. A whole number between 1 and 10000. If a batch fails, progressive retry with smaller sizes will be attempted (default: 1000). See [`maxBatchSize` is defaulted and repaired](/v15.0/getting-started/setup/verify-config-file#maxbatchsize-is-defaulted-and-repaired) |
+| `maxBatchSize`                      | Maximum number of data points to write in a single batch. A whole number between 1 and 10000. If a batch fails, the failed points are written again in smaller batches, unless InfluxDB cannot be reached (default: 1000). See [`maxBatchSize` is defaulted and repaired](/v15.0/getting-started/setup/verify-config-file#maxbatchsize-is-defaulted-and-repaired) |
 | `v3Config.database`                 | Database name for InfluxDB v3                                                                                                                    |
 | `v3Config.description`              | Description of the InfluxDB database                                                                                                             |
 | `v3Config.token`                    | Token for InfluxDB v3                                                                                                                            |
