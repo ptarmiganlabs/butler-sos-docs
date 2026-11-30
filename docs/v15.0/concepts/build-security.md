@@ -38,7 +38,7 @@ When running Butler SOS in Docker, the container is hardened by design:
 
 - **Multi-stage builds** keep the final image lean and free of build tools.
 - **Non-root user**: Butler SOS runs as the `node` user, not root, limiting the impact of any potential container compromise.
-- **Minimal base image**: Uses `node:24-bookworm-slim` to reduce the attack surface.
+- **Minimal base image**: Built on Debian Linux (bookworm, slim), with only Node.js added. Since Butler SOS 15.1.1 the image contains no npm, npx, Corepack or Yarn; see [What is in the image](/v15.0/getting-started/install/docker#what-is-in-the-image).
 - **Healthcheck**: A REST endpoint lets Docker verify the container is healthy.
 
 For reference deployments with recommended security configurations, see the [Docker Compose examples](/v15.0/examples/docker-compose-stack).
