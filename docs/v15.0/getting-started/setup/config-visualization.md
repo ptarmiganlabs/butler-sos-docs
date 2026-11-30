@@ -32,6 +32,10 @@ For example, if asking for support on the [Butler SOS forum](https://github.com/
 Obfuscation is not foolproof, but it should be good enough for most use cases. Always check the obfuscated config file before sharing it.
 :::
 
+::: danger No authentication
+The config visualisation server does not require a password, token or any other credential. Anyone who can reach its port gets the page. Keep `obfuscate` set to `true`, leave the page disabled unless you are using it, and keep `host` at `localhost`. See [Masking since 15.1.0](/v15.0/concepts/features/config-visualization#masking-since-15-1-0).
+:::
+
 ## Settings in Config File
 
 ```yaml
@@ -40,7 +44,7 @@ Butler-SOS:
   ...
   # Should Butler SOS start a web server that serves an obfuscated view of the Butler SOS config file?
   configVisualisation:
-    enable: true
+    enable: false         # Default false. Only enable when you need it.
     host: localhost       # Hostname or IP address where the web server will listen. Should be localhost in most cases.
     port: 3100            # Port where the web server will listen. Change if port 3100 is already in use.
     obfuscate: true       # Should the config file shown in the web UI be obfuscated?
