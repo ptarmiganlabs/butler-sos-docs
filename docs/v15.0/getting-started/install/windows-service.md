@@ -179,7 +179,7 @@ stopping and that it stopped, and exits, which takes well under a second:
 2026-11-29T08:39:17.627Z info: MAIN: Butler SOS stopped cleanly.
 ```
 
-If it has not exited after 15 seconds, the wrapper ends it.
+If it has not exited after 15 seconds, the wrapper ends it. See [Stopping Butler SOS](/v15.0/getting-started/operations/#stopping-butler-sos) for the exit codes and what a stop does not do yet.
 
 ## Running it as another account
 
