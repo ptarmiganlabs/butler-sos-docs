@@ -227,7 +227,7 @@ Wherever its output is saved instead, the lines are plain text.
 
 That covers:
 
-- the Windows service log, `service\logs\butler-sos-service.out.log`;
+- the [Windows service log](/v15.0/getting-started/install/windows-service#where-the-logs-are), `service\logs\butler-sos-service.out.log`;
 - `docker logs`, and Docker log drivers that ship the container's output elsewhere;
 - a systemd journal, or any other service manager that collects the output;
 - output redirected to a file, or piped into another program.
