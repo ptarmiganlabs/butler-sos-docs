@@ -15,6 +15,14 @@ The pre-built binaries are available from the [releases page](https://github.com
    2. Select "properties"
    3. Mark the "Unblock" check box in the lower right part of the properties window
    4. Click the "Apply" button, then "Ok" to close the properties window
+
+   <ResponsiveImage
+     src="./unblock-butler-sos-windows-1.png"
+     alt="Unblocking the Butler SOS zip file on Windows Server"
+     caption="Unblocking the Butler SOS zip file on Windows Server"
+     maxWidth="450px"
+   />
+
 3. Unzip the zip file
 4. Move the extracted `butler-sos.exe` file to desired location, for example `d:\tools\butler-sos`
 5. Install Butler SOS as a Windows service, so that it starts with the server and is restarted if it stops:
@@ -24,13 +32,6 @@ The pre-built binaries are available from the [releases page](https://github.com
    ```
 
    See [Windows service](/v15.0/getting-started/install/windows-service) for what it does, how to remove it, and how to run several Butler SOS services on one server.
-
-<ResponsiveImage
-  src="./unblock-butler-sos-windows-1.png"
-  alt="Unblocking the Butler SOS zip file on Windows Server"
-  caption="Unblocking the Butler SOS zip file on Windows Server"
-  maxWidth="450px"
-/>
 
 ## Configuration
 
