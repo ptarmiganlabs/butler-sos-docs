@@ -26,5 +26,9 @@
   "dependencies": {
     "medium-zoom": "^1.1.0",
     "vitepress-openapi": "^0.2.0"
+  },
+  "overrides": {
+    "vite": "^6.4.6",
+    "katex": "^0.18.2"
   }
 }
