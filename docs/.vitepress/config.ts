@@ -303,6 +303,19 @@ export default withMermaid({
     template: {
       compilerOptions: {
         isCustomElement: (tag) => tag.includes('-')
+      },
+      // Follow <ResponsiveImage src="./image.png"> the way <img> is followed, so that the
+      // picture is part of the build and a wrong file name stops it. This list replaces
+      // Vue's own, so Vue's five defaults are repeated here.
+      transformAssetUrls: {
+        tags: {
+          video: ['src', 'poster'],
+          source: ['src'],
+          img: ['src'],
+          image: ['xlink:href', 'href'],
+          use: ['xlink:href', 'href'],
+          ResponsiveImage: ['src']
+        }
       }
     }
   },
